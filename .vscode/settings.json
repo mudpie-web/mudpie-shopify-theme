@@ -1,0 +1,33 @@
+{
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "trailing-spaces.trimOnSave": true,
+  "eslint.useFlatConfig": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "files.associations": {
+    "tailwind.css": "tailwindcss"
+  },
+  "editor.renderWhitespace": "boundary",
+  "files.eol": "\n",
+  "chat.mcp.discovery.enabled": {
+    "claude-desktop": true,
+    "windsurf": true,
+    "cursor-global": true,
+    "cursor-workspace": true
+  },
+  "githubPullRequests.codingAgent.uiIntegration": true,
+  "githubPullRequests.experimental.useQuickChat": true,
+  "github.copilot.chat.pullRequestDescriptionGeneration.instructions": [
+    {
+      "file": "docs/pull-requests.md"
+    }
+  ],
+  "github.copilot.chat.commitMessageGeneration.instructions": [
+    {
+      "file": "docs/commit-messages.md"
+    }
+  ],
+  "chat.useNestedAgentsMdFiles": true,
+}

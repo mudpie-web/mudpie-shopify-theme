@@ -1,0 +1,48 @@
+// For format details, see https://aka.ms/devcontainer.json.
+{
+  "name": "Mudpie Shopify Development",
+  // For config options, see the README at: https://github.com/devcontainers/templates/tree/main/src/ruby
+  "image": "mcr.microsoft.com/devcontainers/base:jammy",
+  "features": {
+    // Installs Node
+    "ghcr.io/devcontainers/features/node:1": {
+      "nodeGypDependencies": true,
+      "version": "lts/krypton",
+      "nvmVersion": "latest"
+    }
+  },
+  // VSCode Extensions installed into the environment
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "GitHub.copilot-chat",
+        "GitHub.copilot",
+        "github.vscode-github-actions",
+        "GitHub.vscode-pull-request-github",
+        "nhoizey.gremlins",
+        "shardulm94.trailing-spaces",
+        "Shopify.theme-check-vscode",
+      ]
+    }
+  },
+  // Adds `node_modules/.bin` to the environment path, allowing developers to run CLIs installed via npm.
+  "remoteEnv": {
+    "PATH": "${containerEnv:PATH}:${containerWorkspaceFolder}/node_modules/.bin/"
+  },
+  // Volume for `node_modules`, isolated from base file system, which improves performance by not having to sync a deep file tree.
+  "mounts": [
+    "source=${localWorkspaceFolderBasename}-node_modules,target=${containerWorkspaceFolder}/node_modules,type=volume"
+  ],
+  // Post Create Command:
+  // 1. `git config --global --add safe.directory ${containerWorkspaceFolder}`
+  //   - This prevents git errors encountered in VSCode Dev containers.
+  // 2. `sudo chown vscode node_modules`
+  //   - Changes permissions on `node_modules` volume, allowing container's default `vscode` user to access it.
+  // 3. `sudo apt update; sudo apt install -y xdg-utils`
+  //   - Installs dependencies for dev runner.
+  // 4. `npm install -g @shopify/cli;`
+  //   - Installs Shopify CLI globally, as recommended in their installation instructions: 🔗 https://shopify.dev/docs/api/shopify-cli
+  // 5. `npm ci`
+  //   - Installs node dependencies
+  "postCreateCommand": "git config --global --add safe.directory ${containerWorkspaceFolder}; sudo chown vscode node_modules; sudo apt update; sudo apt install -y xdg-utils; npm install -g @shopify/cli; npm ci"
+}

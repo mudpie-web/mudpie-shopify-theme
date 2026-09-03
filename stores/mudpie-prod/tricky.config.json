@@ -1,0 +1,9 @@
+{
+  "name": "Mudpie Theme",
+  "layers": [
+    "themes/horizon"
+  ],
+  "env": {
+    "SHOPIFY_FLAG_STORE": "mudpie-prod"
+  }
+}

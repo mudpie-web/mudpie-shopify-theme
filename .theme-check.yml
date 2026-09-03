@@ -1,0 +1,4 @@
+extends: theme-check:recommended
+
+# The directory where theme folders are located (optional)
+root: themes/base

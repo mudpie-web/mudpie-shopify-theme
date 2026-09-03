@@ -1,0 +1,106 @@
+name: Pull Request Preview
+
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+    paths-ignore:
+      - 'README.md'
+
+jobs:
+  collect:
+    name: Collect Matrix
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Collect Stores
+        id: stores
+        run: |
+          echo "result=$(ls ./stores | jq -Rsc 'split("\n")[:-1]')" >> $GITHUB_OUTPUT
+    outputs:
+      stores: ${{ steps.stores.outputs.result }}
+
+  preview:
+    name: Generate Preview Theme
+    runs-on: ubuntu-latest
+    needs: collect
+    strategy:
+      fail-fast: false
+      matrix:
+        store: ${{ fromJson(needs.collect.outputs.stores) }}
+    environment:
+      name: ${{ matrix.store }}
+    permissions:
+      actions: read
+      checks: write
+      contents: read
+      deployments: write
+      issues: write
+      pull-requests: write
+      statuses: write
+    concurrency:
+      group: pr~${{ github.event.pull_request.number }}~preview~${{ matrix.store }}
+      cancel-in-progress: true
+    steps:
+      - name: Checkout source branch
+        uses: actions/checkout@v6
+      - name: Install Dependencies
+        id: dependencies
+        uses: ./.github/actions/install-deps
+      - name: Generate Preview Theme
+        env:
+          THEME_KEY: PR#${{ github.event.pull_request.number }}
+          THEME_NAME: ${{ github.event.pull_request.title }}
+          THEME_PATH: stores/${{ matrix.store }}
+          SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_CLI_THEME_TOKEN }}
+        run: |
+          npx tricky preview --path "$THEME_PATH" --key "$THEME_KEY" --name "$THEME_NAME";
+          cat .env.preview >> $GITHUB_ENV;
+      - name: Post Preview Links
+        uses: actions/github-script@v7
+        env:
+          TZ: America/New_York
+        with:
+          script: |
+            const { default: postLinks } = await import(`${{ github.workspace }}/.github/workflows/lib/post-links.js`)
+            await postLinks({ github, context, store: `${{ matrix.store }}` });
+      - name: Format URLs for Lighthouse Action
+        id: format
+        if: env.PERFORMANCE_MEASUREMENT_ENABLED == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const input = JSON.parse('${{ env.PERFORMANCE_URLS }}');
+            const urls = input.join("\n");
+            core.setOutput('urls', urls);
+            console.log(urls);
+      - name: Measure Lighthouse Scores
+        id: lighthouse
+        uses: treosh/lighthouse-ci-action@v12
+        if: env.PERFORMANCE_MEASUREMENT_ENABLED == 'true'
+        with:
+          urls: |
+            ${{ steps.format.outputs.urls }}
+          runs: 1
+          configPath: '${{ github.workspace }}/.github/workflows/lib/lighthouse/config.json'
+          artifactName: lighthouse-results-${{ matrix.store }}
+          uploadArtifacts: true # save results as action artifacts
+          temporaryPublicStorage: true # upload lighthouse report to the temporary storage
+      - name: Post Performance Report
+        if: steps.lighthouse.outcome == 'success'
+        uses: actions/github-script@v7
+        env:
+          STORE: ${{ matrix.store }}
+          LINKS: ${{ steps.lighthouse.outputs.links }}
+          MANIFEST: ${{ steps.lighthouse.outputs.manifest }}
+          ASSERTION_RESULTS: ${{ steps.lighthouse.outputs.assertionResults }}
+        with:
+          script: |
+            const { default: postPerformanceReport } = await import(`${{ github.workspace }}/.github/workflows/lib/post-performance-report.js`)
+            await postPerformanceReport({ github, context });

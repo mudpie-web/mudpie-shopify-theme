@@ -1,0 +1,10 @@
+{
+	"servers": {
+
+		"DeepWiki": {
+			"url": "https://mcp.deepwiki.com/sse",
+			"type": "http"
+		}
+	},
+	"inputs": []
+}

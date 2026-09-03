@@ -1,0 +1,32 @@
+{
+  "name": "rundtc-shopify-theme",
+  "version": "1.0.0",
+  "description": "Monorepo for Mudpie Shopify Theme development",
+  "main": "index.js",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "tricky dev",
+    "build": "npm -w themes/base run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mudpie-web/mudpie-shopify-theme.git"
+  },
+  "author": "RunDTC Shopify Team <shopify@rundtc.com>",
+  "license": "UNLICENSED",
+  "homepage": "https://github.com/mudpie-web/mudpie-shopify-theme#readme",
+  "workspaces": [
+    "stores/*",
+    "themes/*",
+    "packages/*"
+  ],
+  "dependencies": {
+    "@rundtc/tricky": "^1.0.0"
+  },
+  "tricky": {
+    "stores": [
+      "stores/*"
+    ]
+  }
+}

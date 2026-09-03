@@ -1,0 +1,30 @@
+name: Install Dependencies
+description: Prepares the environment to be able to run built-in tooling
+runs:
+  using: "composite"
+  steps:
+    - name: Read Node Version
+      id: node_version
+      shell: bash
+      run: echo "result=$(cat .nvmrc)" >> $GITHUB_OUTPUT
+    - name: Set Up Node.js
+      uses: actions/setup-node@v6
+      with:
+        node-version: ${{ steps.node_version.outputs.result }}
+    - name: Set Up Node Modules Cache
+      id: cache_node_modules
+      uses: actions/cache@v5
+      with:
+        path: ./node_modules
+        key: ${{ runner.os }}~node~${{ steps.node_version.outputs.result }}~node_modules~${{ hashFiles('package-lock.json') }}
+    - name: Set Up NPM Cache
+      if: steps.cache_node_modules.outputs.cache-hit != 'true'
+      uses: actions/cache@v5
+      with:
+        path: ~/.npm
+        key: ${{ runner.os }}~node~${{ steps.node_version.outputs.result }}~npm~${{ hashFiles('package-lock.json') }}
+        restore-keys: ${{ runner.os }}~node~${{ steps.node_version.outputs.result }}~npm~
+    - name: Install Node Dependencies
+      if: steps.cache_node_modules.outputs.cache-hit != 'true'
+      shell: bash
+      run: npm ci --omit=dev
